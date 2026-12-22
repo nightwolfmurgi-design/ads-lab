@@ -1,0 +1,128 @@
+Binary heap 
+
+
+
+
+#include <stdio.h>
+#define MAX 20
+
+void heapify(int a[], int n, int i)
+{
+    int x = a[i];
+    int j = 2 * i + 1;
+
+    while (j < n)
+    {
+        if (j + 1 < n && a[j] < a[j + 1])
+            j = j + 1;
+
+        if (x >= a[j])
+            break;
+
+        a[i] = a[j];
+        i = j;
+        j = 2 * i + 1;
+    }
+
+    a[i] = x;
+}
+
+void buildheap(int a[], int n)
+{
+    int i;
+
+    for (i = n / 2 - 1; i >= 0; i--)
+        heapify(a, n, i);
+}
+
+void insertheap(int a[], int n, int x)
+{
+    int i;
+
+    a[n] = x;
+    i = n;
+
+    while (i > 0 && a[(i - 1) / 2] < x)
+    {
+        a[i] = a[(i - 1) / 2];
+        i = (i - 1) / 2;
+    }
+
+    a[i] = x;
+}
+
+void deletefromheap(int a[], int n)
+{
+    int i, j, x, m;
+
+    printf("\nDeleted value is %d", a[0]);
+
+    x = a[0] = a[n - 1];
+    m = n - 1;
+
+    i = 0;
+    j = 2 * i + 1;
+
+    while (j < m)
+    {
+        if (j + 1 < m && a[j] < a[j + 1])
+            j = j + 1;
+
+        if (x >= a[j])
+            break;
+
+        a[i] = a[j];
+        i = j;
+        j = 2 * i + 1;
+    }
+
+    a[i] = x;
+}
+
+int getmax(int a[])
+{
+    return a[0];
+}
+
+int main()
+{
+    int a[MAX], i, n, x;
+
+    printf("\nEnter the number of elements of heap: ");
+    scanf("%d", &n);
+
+    printf("\nEnter elements of heap: ");
+
+    for (i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    buildheap(a, n);
+
+    printf("\nHeap after construction:\n");
+
+    for (i = 0; i < n; i++)
+        printf("%d ", a[i]);
+
+    printf("\nMaximum element is %d", getmax(a));
+
+    printf("\nEnter value to insert: ");
+    scanf("%d", &x);
+
+    insertheap(a, n, x);
+
+    printf("\nHeap after insertion:\n");
+
+    for (i = 0; i <= n; i++)
+        printf("%d ", a[i]);
+
+    printf("\nDeletion from heap\n");
+
+    deletefromheap(a, n + 1);
+
+    printf("\nHeap after deletion:\n");
+
+    for (i = 0; i < n; i++)
+        printf("%d ", a[i]);
+
+    return 0;
+}
