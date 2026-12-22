@@ -1,0 +1,88 @@
+#include <stdio.h>
+
+int nop(int a[], int n)
+{
+    int large = a[0], i, np = 0;
+
+    for(i = 1; i < n; i++)
+    {
+        if(large < a[i])
+            large = a[i];
+    }
+
+    while(large > 0)
+    {
+        np++;
+        large = large / 10;
+    }
+
+    return np;
+}
+
+void radixSort(int a[], int n)
+{
+    int QueV[10][100], Que_dcol[10];
+    int i, j, k, d, np, divisor = 1, pass;
+
+    np = nop(a, n);
+
+    printf("The number of passes: %d\n", np);
+
+    for(pass = 1; pass <= np; pass++)
+    {
+        for(i = 0; i < 10; i++)
+            Que_dcol[i] = 0;
+
+        for(i = 0; i < n; i++)
+        {
+            d = (a[i] / divisor) % 10;
+
+            QueV[d][Que_dcol[d]] = a[i];
+            Que_dcol[d]++;
+        }
+
+        i = 0;
+
+        for(k = 0; k < 10; k++)
+        {
+            for(j = 0; j < Que_dcol[k]; j++)
+            {
+                a[i] = QueV[k][j];
+                i++;
+            }
+        }
+
+        divisor = divisor * 10;
+
+        printf("After pass %d:\n", pass);
+
+        for(i = 0; i < n; i++)
+            printf("%d ", a[i]);
+
+        printf("\n");
+    }
+}
+
+int main()
+{
+    int i, n, a[100];
+
+    printf("Enter the number of elements: ");
+    scanf("%d", &n);
+
+    printf("Enter the elements: ");
+
+    for(i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    radixSort(a, n);
+
+    printf("The sorted elements are: ");
+
+    for(i = 0; i < n; i++)
+        printf("%d ", a[i]);
+
+    printf("\n");
+
+    return 0;
+}
