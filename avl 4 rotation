@@ -1,0 +1,103 @@
+#include <stdio.h>
+#include <stdlib.h>
+struct node {
+    int data;
+    int height;
+    struct node *lchild, *rchild;
+};
+struct node *root = NULL;
+void updateHeight(struct node *p) {
+    if (p == NULL) p->height = 0;
+    int lh = p->lchild ? p->lchild->height : 0;
+    int rh = p->rchild ? p->rchild->height : 0;
+    p->height = (lh > rh ? lh : rh) + 1;   /* <-- store it! */
+}
+int balanceFactor(struct node *p) {
+    if (p == NULL) return 0;
+    int lh = p->lchild ? p->lchild->height : 0;
+    int rh = p->rchild ? p->rchild->height : 0;
+    return lh - rh;
+}
+struct node *createNode(int data) {
+    struct node *n = (struct node *)malloc(sizeof(struct node));
+    n->data = data;
+    n->height = 1;
+    n->lchild = n->rchild = NULL;
+    return n;
+}
+struct node *rotateLL(struct node *A) {
+    struct node *B = A->lchild;
+    A->lchild = B->rchild;
+    B->rchild = A;
+    updateHeight(A);
+    updateHeight(B);
+    return B;
+}
+struct node *rotateRR(struct node *A) {
+    struct node *B = A->rchild;
+    A->rchild = B->lchild;
+    B->lchild = A;
+    updateHeight(A);
+    updateHeight(B);
+    return B;
+}
+struct node *rotateLR(struct node *A) {
+    struct node *B = A->lchild;
+    struct node *C = B->rchild;
+    B->rchild = C->lchild;
+    A->lchild = C->rchild;
+    C->lchild = B;
+    C->rchild = A;
+    updateHeight(A);
+    updateHeight(B);
+    updateHeight(C);
+    return C;
+}
+struct node *rotateRL(struct node *A) {
+    struct node *B = A->rchild;
+    struct node *C = B->lchild;
+    B->lchild = C->rchild;
+    A->rchild = C->lchild;
+    C->rchild = B;
+    C->lchild = A;
+    updateHeight(A);
+    updateHeight(B);
+    updateHeight(C);
+    return C;
+}
+struct node *insert(struct node *p, int data) {
+    if (p == NULL)
+        return createNode(data);
+    if (data < p->data)
+        p->lchild = insert(p->lchild, data);
+    else if (data > p->data)
+        p->rchild = insert(p->rchild, data);
+    else
+        return p;                      /* duplicate: ignore */
+    updateHeight(p);
+    int bal = balanceFactor(p);
+    if (bal > 1) 
+        return (balanceFactor(p->lchild) >= 0) ? rotateLL(p) : rotateLR(p);
+    if (bal < -1) 
+        return (balanceFactor(p->rchild) <= 0) ? rotateRR(p) : rotateRL(p);
+    return p;
+}
+void preorder(struct node *p) {
+    if (p == NULL) return;
+    printf("%d(%d) ", p->data, balanceFactor(p));
+    preorder(p->lchild);
+    preorder(p->rchild);
+}
+int main() {
+    int n,value;
+    printf("Enter no. of elements: ");
+    scanf("%d",&n);
+    printf("Enter %d elements\n",n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d",&value);
+        root = insert(root,value);
+    }
+    printf("Preorder (data with balance factor):\n");
+    preorder(root);
+    return 0;
+}
