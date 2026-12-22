@@ -1,0 +1,88 @@
+#include <stdio.h>
+#define MAX_N 53
+#define MAX_CHAIN 53   /* max keys per chain */
+int m;                          /* table size = number of elements */
+int table[MAX_N];               /* open addressing storage */
+int chain[MAX_N][MAX_CHAIN];    /* separate chaining storage */
+int chain_len[MAX_N];
+/* Division method: home slot */
+int h1(int k) {
+    return k % m;
+}
+/* Step size for double hashing: never 0 */
+int h2(int k) {
+    if (m <= 1) return 1;
+    return 1 + (((k % (m - 1)) + (m - 1)) % (m - 1));
+}
+void init_table(void) {
+    for (int i = 0; i < m; i++) {
+        table[i] = -1;
+        chain_len[i] = 0;
+    }
+}
+/* Insert k using technique t: 0=chaining, 1=linear, 2=quadratic, 3=double */
+int insert(int k, int t) {
+    if (t == 0) {
+        int idx = h1(k);
+        if (chain_len[idx] >= MAX_CHAIN) return 0;
+        chain[idx][chain_len[idx]++] = k;
+        return 1;
+    }
+    int home = h1(k);
+    for (int i = 0; i < m; i++) {
+        int s;
+        if (t == 1)      s = (home + i) % m;
+        else if (t == 2) s = (home + i * i) % m;
+        else             s = (home + i * h2(k)) % m;
+        if (table[s] == -1) {
+            table[s] = k;
+            return 1;
+        }
+    }
+    return 0;   /* no empty slot found */
+}
+void show(int t) {
+    if (t == 0) {
+        for (int i = 0; i < m; i++) {
+            printf("  Slot %2d: ", i);
+            for (int j = 0; j < chain_len[i]; j++)
+                printf("%d -> ", chain[i][j]);
+            printf("NULL\n");
+        }
+    } else {
+        for (int i = 0; i < m; i++) {
+            printf("  Slot %2d: ", i);
+            if (table[i] == -1) printf("-\n");
+            else                   printf("%d\n", table[i]);
+        }
+    }
+}
+int main(void) {
+    int n, arr[MAX_N];
+    const char *names[] = {
+        "Separate Chaining", "Linear Probing",
+        "Quadratic Probing", "Double Hashing"
+    };
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+    if (n <= 0 || n > MAX_N) {
+        printf("Invalid size.\n");
+        return 1;
+    }
+    printf("Enter %d elements:\n", n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+    m = n;   /* table size equals array size */
+    for (int t = 0; t < 4; t++) {
+        init_table();
+        int failed = 0;
+        for (int i = 0; i < n; i++)
+            if (!insert(arr[i], t))
+                failed++;
+        printf("\n=== %s (m = %d, division method) ===\n", names[t], m);
+        show(t);
+        if (failed > 0)
+            printf("  Could not store %d element(s).\n", failed);
+    }
+    return 0;
+}
