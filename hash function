@@ -6,8 +6,8 @@ int hashDivision(int key, int tableSize) {
 }
 // -------------------- MULTIPLICATION METHOD --------------------
 int hashMultiplication(int key, int tableSize) {
-   double A = 0.6180339887; // constant (fractional part of golden ratio)
-   double frac =  fmod((key * A),1); // fmod is for % operation on double
+   double A = 0.6180339887; 
+   double frac =  fmod((key * A),1); 
    return (int)(tableSize * frac);
 }
 // -------------------- MID-SQUARE METHOD --------------------
@@ -15,7 +15,7 @@ int hashMidSquare(int key, int tableSize) {
    int squared = key * key;
    int digits = (int)log10(squared) + 1;
    int mid = digits / 2;
-   // Extract middle digit (or two digits if needed)
+  
    int extract = (squared / (int)pow(10, mid - 1)) % 100;
    return extract % tableSize;
 }
