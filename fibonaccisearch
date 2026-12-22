@@ -4,48 +4,44 @@ int min(int x, int y)
     return (x <= y) ? x : y;
 }
 int fibonacciSearch(int a[], int target, int n) {
-    /* Initialize Fibonacci numbers */
-    int f2 = 0; // (k-2)-th Fibonacci number
-    int f1 = 1; // (k-1)-th Fibonacci number
-    int f = f2 + f1; // k-th Fibonacci number
-    /* Find the smallest Fibonacci number greater than or equal to n */
+ 
+    int f2 = 0; 
+    int f1 = 1; 
+    int f = f2 + f1; 
     while (f < n) 
     {
         f2 = f1;
         f1 = f;
         f = f2 + f1;
     }
-    // Marks the eliminated range from the beginning
+   
     int offset = -1;
-    /* While there are elements to inspect */
+   
     while (f > 1) 
     {
-        int i = min(offset + f2, n - 1); //compute index i
-        /* If target is greater than the value at index i, 
-           search the right subarray setting offset to i */
+        int i = min(offset + f2, n - 1);
         if (target>a[i]) {
             f = f1;
             f1 = f2;
             f2 = f - f1;
             offset = i;
         }
-        /* If target is less than the value at index i, 
-           search in left sub array*/
+       
         else if (target<a[i]) {
             f = f2;
             f1 = f1 - f2;
             f2 = f - f1;
         }
-        /* Element found */
+        
         else {
             return i;
         }
     }
-    /* Comparing the last element with target */
+   
     if (f1 && a[offset + 1] == target) {
         return offset + 1;
     }
-    /* Element not present */
+    
     return -1;
 }
 int main() {
