@@ -1,0 +1,35 @@
+#include <stdio.h>
+void printArray(int arr[], int size) {
+    for (int i = 0; i < size; i++) 
+        printf("%d ", arr[i]);
+    printf("\n");
+}
+void shellSortStandard(int arr[], int n) 
+{
+    for (int gap = n / 2; gap > 0; gap /= 2) 
+    {
+        for (int i = gap; i < n; i++) 
+        {
+            int temp = arr[i];
+            int j;
+            for (j = i; j >= gap && arr[j - gap] > temp; j = j- gap) 
+            {
+                arr[j] = arr[j - gap];
+            }
+            arr[j] = temp;
+            
+        }
+        printf("\nPartly sorted array during shell sort(gap=%d): \n",gap);
+        printArray(arr,n);
+    }
+}
+int main() {
+    int arr[] = {23, 12, 1, 5, 9, 7, 2, 60, 45};
+    printf("Original array: \n");
+    printArray(arr, 9);
+    printf("\nPartly sorted array during shell sort: \n");
+    shellSortStandard(arr, 9);
+    printf("Sorted array: \n");
+    printArray(arr, 9);
+    return 0;
+}
