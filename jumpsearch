@@ -1,0 +1,38 @@
+#include <stdio.h>
+#include <math.h>
+#define MAX 100
+int jumpSearch(int arr[], int n, int key) 
+{
+    int step = sqrt(n);
+    int prev = 0;
+    while (step <= n && arr[step - 1] < key) 
+    {
+        prev = step;
+        step += sqrt(n);
+    }
+    if (prev >= n)
+        return -1;
+    // Linear search in block
+    for (int i = prev; i < step && i < n; i++)
+    {
+        if (arr[i] == key)
+        return i;
+    }
+    return -1;
+}
+int main() {
+   int arr[MAX], n, key;
+   printf("Enter number of elements (sorted): ");
+   scanf("%d", &n);
+   printf("Enter sorted elements:\n");
+   for (int i = 0; i < n; i++)
+       scanf("%d", &arr[i]);
+   printf("Enter element to search: ");
+   scanf("%d", &key);
+   int found = jumpSearch(arr, n, key);
+      if (found != -1)
+       printf("\nJump Search: Element found at index %d\n", found);
+   else
+       printf("\nJump Search: Element not found\n");
+}
+
