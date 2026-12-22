@@ -1,14 +1,16 @@
 #include <stdio.h>
 #define MAX_N 53
-#define MAX_CHAIN 53   /* max keys per chain */
-int m;                          /* table size = number of elements */
-int table[MAX_N];               /* open addressing storage */
-int chain[MAX_N][MAX_CHAIN];    /* separate chaining storage */
+#define MAX_CHAIN 53   
+int m;                         
+int table[MAX_N];              
+int chain[MAX_N][MAX_CHAIN];    
 int chain_len[MAX_N];
+
 /* Division method: home slot */
 int h1(int k) {
     return k % m;
 }
+
 /* Step size for double hashing: never 0 */
 int h2(int k) {
     if (m <= 1) return 1;
@@ -20,8 +22,9 @@ void init_table(void) {
         chain_len[i] = 0;
     }
 }
-/* Insert k using technique t: 0=chaining, 1=linear, 2=quadratic, 3=double */
+
 int insert(int k, int t) {
+/* ===== SEPARATE CHAINING START ===== */
     if (t == 0) {
         int idx = h1(k);
         if (chain_len[idx] >= MAX_CHAIN) return 0;
@@ -31,8 +34,14 @@ int insert(int k, int t) {
     int home = h1(k);
     for (int i = 0; i < m; i++) {
         int s;
+        /* ===== LINEAR PROBING START ===== */
+        
         if (t == 1)      s = (home + i) % m;
+        
+        /* ===== QUADRATIC PROBING ===== */
         else if (t == 2) s = (home + i * i) % m;
+        
+        /* ===== DOUBLE HASHING ===== */
         else             s = (home + i * h2(k)) % m;
         if (table[s] == -1) {
             table[s] = k;
